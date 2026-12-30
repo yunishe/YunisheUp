@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>YunisheUp</title>
+<style>
+  * { box-sizing: border-box; font-family: sans-serif; user-select: none; }
+  body { background: #0b0e17; color: #fff; margin: 0; padding: 10px 10px 85px; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 440px; }
+  .top { display: flex; justify-content: space-between; align-items: center; background: #151a28; padding: 10px 14px; border-radius: 16px; border: 1px solid #232a3d; margin-bottom: 10px; }
+  .logo { font-size: 20px; font-weight: 900; color: #fff; }
+  .logo span { color: #3b82f6; }
+  .bal-box { display: flex; align-items: center; gap: 6px; background: #0d111c; padding: 5px 10px; border-radius: 12px; border: 1px solid #262e42; }
+  .bal { font-weight: 800; color: #facc15; font-size: 14px; }
+  .plus-btn { background: #22c55e; color: #fff; border: 0; width: 22px; height: 22px; border-radius: 7px; font-weight: 900; cursor: pointer; }
+  .live { display: flex; gap: 6px; overflow: hidden; margin-bottom: 12px; }
+  .l-item { background: #151a28; border: 1px solid #232a3d; border-radius: 10px; padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+  .l-item b { color: #4ade80; }
+  .gmenu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .gtile { border-radius: 16px; padding: 14px 6px; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; text-align: center; border: 2px solid transparent; }
+  .gtile.on { border-color: #fff; }
+  .gtile .ava { width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 12px; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .gtile small { display: block; font-size: 10px; opacity: 0.8; font-weight: 600; margin-top: 2px; }
+  .bg-roc { background: linear-gradient(135deg, #2563eb, #6d28d9); }
+  .bg-min { background: linear-gradient(135deg, #e11d48, #9f1239); }
+  .bg-rul { background: linear-gradient(135deg, #d97706, #92400e); }
+  .bg-pli { background: linear-gradient(135deg, #059669, #065f46); }
+  .bg-saf { background: linear-gradient(135deg, #0284c7, #075985); }
+  .bg-coin { background: linear-gradient(135deg, #ca8a04, #713f12); }
+  .card { background: #151a28; border: 1px solid #232a3d; border-radius: 18px; padding: 15px; margin-bottom: 12px; text-align: center; }
+  .hide { display: none !important; }
+  .scr { height: 145px; background: #0b0e17; border: 1px solid #232a3d; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 12px; }
+  .mult { font-size: 42px; font-weight: 900; color: #4ade80; }
+  .mult.red { color: #f87171; }
+  .bet-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .bet-row button { background: #1f2638; border: 1px solid #2e374f; color: #cbd5e1; border-radius: 10px; padding: 0 14px; font-weight: 800; cursor: pointer; }
+  input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #2e374f; background: #0b0e17; color: #fff; font-size: 16px; font-weight: 800; text-align: center; }
+  .btn { width: 100%; padding: 14px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; background: #3b82f6; color: #fff; }
+  .btn.green { background: #22c55e; }
+  .btn.orange { background: #f59e0b; }
+  .btn.sm { width: auto; padding: 8px 14px; font-size: 13px; }
+  .btn:disabled { opacity: 0.5; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+  .cell { aspect-ratio: 1; background: #1f2638; border: 1px solid #2e374f; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; }
+  .cell.ok { background: #16a34a; }
+  .cell.boom { background: #dc2626; }
+  .row { display: flex; justify-content: space-between; align-items: center; background: #0d111c; border: 1px solid #232a3d; padding: 12px; border-radius: 14px; margin-bottom: 8px; text-align: left; }
+  .bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #151a28; border-top: 1px solid #232a3d; display: flex; padding: 8px 4px 12px; z-index: 99; }
+  .bnav button { flex: 1; background: none; border: 0; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .bnav button.on { color: #3b82f6; }
+  .bnav b { font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo">Yunishe<span>UP</span></div>
+    <div class="bal-box">
+      <div class="bal">⭐ <span id="bal">1000</span></div>
+      <button class="plus-btn" onclick="openSec('bon')">+</button>
+    </div>
+  </div>
+  <div class="live" id="live-bar">
+    <div class="l-item">🚀 Alex <b>+420 ⭐</b></div>
+    <div class="l-item">💣 Dima <b>+850 ⭐</b></div>
+    <div class="l-item">🎡 Kate <b>+1200 ⭐</b></div>
+  </div>
+  <div id="s-games">
+    <div class="gmenu">
+      <div class="gtile bg-roc on" id="t-roc" onclick="openGame('roc')"><div class="ava">🚀</div>Ракета<small>CRASH</small></div>
+      <div class="gtile bg-min" id="t-min" onclick="openGame('min')"><div class="ava">💣</div>Мины<small>MINES</small></div>
+      <div class="gtile bg-rul" id="t-rul" onclick="openGame('rul')"><div class="ava">🎡</div>Рулетка<small>x2 / x5</small></div>
+      <div class="gtile bg-pli" id="t-pli" onclick="openGame('pli')"><div class="ava">🔮</div>Плинко<small>PLINKO</small></div>
+      <div class="gtile bg-saf" id="t-saf" onclick="openGame('saf')"><div class="ava">🔐</div>Сейфы<small>x2.5</small></div>
+      <div class="gtile bg-coin" id="t-coin" onclick="openGame('coin')"><div class="ava">🪙</div>Монетка<small>50/50</small></div>
+    </div>
+
+    <div id="g-roc" class="card">
+      <div class="scr"><div id="r-ico" style="font-size:38px">🚀</div><div id="r-val" class="mult">1.00x</div></div>
+      <div class="bet-row"><button onclick="setBet('r-bet',0.5)">½</button><input id="r-bet" type="number" value="100"><button onclick="setBet('r-bet',2)">x2</button></div>
+      <button id="r-btn" class="btn green" onclick="playRoc()">Поставить</button>
+    </div>
+
+    <div id="g-min" class="card hide">
+      <div style="color:#94a3b8;font-size:13px">Мин: <b>3</b> • Икс: <b id="m-val" style="color:#4ade80">1.00x</b></div>
+      <div id="m-grid" class="grid"></div>
+      <div class="bet-row"><button onclick="setBet('m-bet',0.5)">½</button><input id="m-bet" type="number" value="100"><button onclick="setBet('m-bet',2)">x2</button></div>
+      <button id="m-btn" class="btn green" onclick="playMin()">Играть</button>
+    </div>
+
+    <div id="g-rul" class="card hide">
+      <div class="scr"><div style="font-size:38px">🎡</div><div id="rul-msg" style="font-size:17px;font-weight:800;color:#facc15;margin-top:8px">Выбери цвет сектора</div></div>
+      <div class="bet-row"><button onclick="setBet('rul-bet',0.5)">½</button><input id="rul-bet" type="number" value="100"><button onclick="setBet('rul-bet',2)">x2</button></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn" style="background:#dc2626" onclick="playRul('Красное',2)">Красное x2</button>
+        <button class="btn" style="background:#16a34a" onclick="playRul('Зелёное',5)">Зелёное x5</button>
+        <button class="btn" style="background:#334155" onclick="playRul('Чёрное',2)">Чёрное x2</button>
+      </div>
+    </div>
+
+    <div id="g-pli" class="card hide">
+      <div class="scr"><div style="font-size:30px">🔻🔮🔻</div><div id="p-val" style="font-size:18px;font-weight:800;color:#38bdf8;margin-top:8px">Брось шарик</div></div>
+      <div class="bet-row"><button onclick="setBet('p-bet',0.5)">½</button><input id="p-bet" type="number" value="100"><button onclick="setBet('p-bet',2)">x2</button></div>
+      <button class="btn green" onclick="playPli()">Бросить шарик</button>
+    </div>
+
+    <div id="g-saf" class="card hide">
+      <div style="color:#94a3b8;font-size:13px;margin-bottom:10px">Угадай сейф с призом (<b>2.5x</b>)</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn" onclick="playSaf(1)">🔐 №1</button>
+        <button class="btn" onclick="playSaf(2)">🔐 №2</button>
+        <button class="btn" onclick="playSaf(3)">🔐 №3</button>
+      </div>
+      <div id="s-msg" style="font-weight:800;margin-bottom:8px;min-height:20px"></div>
+      <div class="bet-row"><button onclick="setBet('s-bet',0.5)">½</button><input id="s-bet" type="number" value="100"><button onclick="setBet('s-bet',2)">x2</button></div>
+    </div>
+
+    <div id="g-coin" class="card hide">
+      <div class="scr"><div id="c-ico" style="font-size:40px">🪙</div><div id="c-val" style="color:#94a3b8;margin-top:8px;font-weight:700">Выбери сторону (1.9x)</div></div>
+      <div class="bet-row"><button onclick="setBet('c-bet',0.5)">½</button><input id="c-bet" type="number" value="100"><button onclick="setBet('c-bet',2)">x2</button></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="playCoin('Орёл')">🦅 Орёл</button>
+        <button class="btn orange" onclick="playCoin('Решка')">👑 Решка</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="s-cases" class="card hide">
+    <h3 style="margin-top:0">📦 Кейсы YunisheUP</h3>
+    <div class="row"><div><b>🎁 Бесплатный кейс</b><br><small style="color:#64748b">10 – 150 ⭐</small></div><button id="free-c" class="btn green sm" onclick="playFreeCase()">Открыть</button></div>
+    <div class="row"><div><b>💎 Стартовый кейс</b><br><small style="color:#64748b">50 – 350 ⭐</small></div><button class="btn sm" onclick="playCase(100,350)">100 ⭐</button></div>
+    <div class="row"><div><b>👑 Премиум кейс</b><br><small style="color:#64748b">300 – 2000 ⭐</small></div><button class="btn orange sm" onclick="playCase(500,2000)">500 ⭐</button></div>
+    <div id="case-msg" style="margin-top:10px;font-weight:800;color:#4ade80;min-height:22px"></div>
+  </div>
+
+  <div id="s-task" class="card hide">
+    <h3 style="margin-top:0">💼 Задания за награду</h3>
+    <div class="row"><div><b>Подписаться на канал</b><br><small style="color:#64748b">+300 ⭐</small></div><button class="btn sm" onclick="takeTask(this,300)">Выполнить</button></div>
+    <div class="row"><div><b>Пригласить 1 друга</b><br><small style="color:#64748b">+500 ⭐</small></div><button class="btn sm" onclick="takeTask(this,500)">Выполнить</button></div>
+    <div class="row"><div><b>Сыграть 5 игр</b><br><small style="color:#64748b">+250 ⭐</small></div><button class="btn sm" onclick="takeTask(this,250)">Забрать</button></div>
+  </div>
+
+  <div id="s-bon" class="card hide">
+    <h3 style="margin-top:0">🎁 Бонусы и Промо</h3>
+    <button id="bon-btn" class="btn green" onclick="takeBon()">Забрать ежедневный +500 ⭐</button>
+    <div style="margin:14px 0 8px;color:#94a3b8;font-size:13px">Промокод: <b>YUNISHE</b></div>
+    <input id="promo" placeholder="Введи промокод" style="margin-bottom:8px">
+    <button class="btn" onclick="usePromo()">Активировать промокод</button>
+  </div>
+
+  <div id="s-prof" class="card hide">
+    <h3 style="margin-top:0">👤 Профиль</h3>
+    <div class="row"><span>Проект</span><b>YunisheUP</b></div>
+    <div class="row"><span>Пользователь</span><b id="u-name">Гость</b></div>
+    <div class="row"><span>Сыграно игр</span><b id="st-g">0</b></div>
+    <button class="btn" onclick="openSec('games')">Вернуться в игры</button>
+  </div>
+</div>
+
+<div class="bnav">
+  <button id="nb-games" class="on" onclick="openSec('games')"><b>🎮</b>Игры</button>
+  <button id="nb-cases" onclick="openSec('cases')"><b>📦</b>Кейсы</button>
+  <button id="nb-task" onclick="openSec('task')"><b>💼</b>Задания</button>
+  <button id="nb-bon" onclick="openSec('bon')"><b>🎁</b>Бонусы</button>
+  <button id="nb-prof" onclick="openSec('prof')"><b>👤</b>Профиль</button>
+</div>
+<script>
+  var bal = 1000, gc = 0, promoUsed = false;
+  function updBal(x) {
+    bal = Math.max(0, Math.round(bal + x));
+    document.getElementById('bal').innerText = bal;
+  }
+  function addStat(win, ico) {
+    gc++;
+    document.getElementById('st-g').innerText = gc;
+    if (win > 0) {
+      var bar = document.getElementById('live-bar');
+      var name = document.getElementById('u-name').innerText;
+      bar.innerHTML = '<div class="l-item">' + ico + ' ' + name + ' <b>+' + Math.round(win) + ' ⭐</b></div>' + bar.innerHTML;
+    }
+  }
+  function setBet(id, m) {
+    var el = document.getElementById(id);
+    var v = Math.round(Number(el.value) * m);
+    el.value = v < 1 ? 1 : v;
+  }
+  function openSec(s) {
+    'games,cases,task,bon,prof'.split(',').forEach(function(id) {
+      document.getElementById('s-' + id).className = (id === s) ? (id === 'games' ? '' : 'card') : 'card hide';
+      var nb = document.getElementById('nb-' + id);
+      if (nb) nb.className = (id === s) ? 'on' : '';
+    });
+  }
+  function openGame(g) {
+    'roc,min,rul,pli,saf,coin'.split(',').forEach(function(id) {
+      document.getElementById('g-' + id).className = (id === g) ? 'card' : 'card hide';
+      var t = document.getElementById('t-' + id);
+      t.className = t.className.replace(' on', '') + (id === g ? ' on' : '');
+    });
+  }
+  var rRun = false, rCur = 1, rEnd = 1, rBet = 0, rTmr = null;
+  function playRoc() {
+    var btn = document.getElementById('r-btn'), val = document.getElementById('r-val'), ico = document.getElementById('r-ico');
+    if (!rRun) {
+      rBet = Number(document.getElementById('r-bet').value);
+      if (rBet <= 0 || rBet > bal) return alert('Неверная ставка');
+      updBal(-rBet); addStat(0, ''); rRun = true; rCur = 1;
+      rEnd = Math.random() < 0.2 ? 1 : Number((1 + Math.random() * 4).toFixed(2));
+      val.className = 'mult'; ico.innerText = '🚀'; btn.className = 'btn orange'; btn.innerText = 'Забрать';
+      rTmr = setInterval(function() {
+        rCur = Number((rCur + 0.04).toFixed(2));
+        val.innerText = rCur.toFixed(2) + 'x';
+        btn.innerText = 'Забрать ' + Math.round(rBet * rCur) + ' ⭐';
+        if (rCur >= rEnd) {
+          clearInterval(rTmr); rRun = false;
+          val.className = 'mult red'; ico.innerText = '💥';
+          btn.className = 'btn green'; btn.innerText = 'Поставить';
+        }
+      }, 90);
+    } else {
+      clearInterval(rTmr); rRun = false;
+      var win = rBet * rCur;
+      updBal(win); addStat(win, '🚀');
+      btn.className = 'btn green'; btn.innerText = 'Поставить';
+    }
+  }
+  var mRun = false, mBet = 0, mCur = 1, mines = '';
+  function drawGrid() {
+    var gr = document.getElementById('m-grid');
+    gr.innerHTML = '';
+    for (var i = 0; i < 25; i++) {
+      (function(idx) {
+        var d = document.createElement('div');
+        d.className = 'cell';
+        d.onclick = function() {
+          if (!mRun || d.innerText !== '') return;
+          var btn = document.getElementById('m-btn');
+          if (mines.indexOf(',' + idx + ',') !== -1) {
+            d.className = 'cell boom'; d.innerText = '💣';
+            mRun = false; btn.className = 'btn green'; btn.innerText = 'Играть';
+          } else {
+            d.className = 'cell ok'; d.innerText = '💎';
+            mCur = Number((mCur + 0.25).toFixed(2));
+            document.getElementById('m-val').innerText = mCur.toFixed(2) + 'x';
+            btn.innerText = 'Забрать ' + Math.round(mBet * mCur) + ' ⭐';
+          }
+        };
+        gr.appendChild(d);
+      })(i);
+    }
+  }
+  drawGrid();
+  function playMin() {
+    var btn = document.getElementById('m-btn');
+    if (!mRun) {
+      mBet = Number(document.getElementById('m-bet').value);
+      if (mBet <= 0 || mBet > bal) return alert('Неверная ставка');
+      updBal(-mBet); addStat(0, ''); mRun = true; mCur = 1;
+      document.getElementById('m-val').innerText = '1.00x';
+      mines = ',';
+      var cnt = 0;
+      while (cnt < 3) {
+        var r = Math.floor(Math.random() * 25);
+        if (mines.indexOf(',' + r + ',') === -1) {
+          mines += r + ',';
+          cnt++;
+        }
+      }
+      drawGrid(); btn.className = 'btn orange'; btn.innerText = 'Забрать';
+    } else {
+      mRun = false;
+      var win = mBet * mCur;
+      updBal(win); addStat(win, '💣');
+      btn.className = 'btn green'; btn.innerText = 'Играть';
+    }
+  }
+  function playRul(color, mult) {
+    var b = Number(document.getElementById('rul-bet').value);
+    if (b <= 0 || b > bal) return alert('Неверная ставка');
+    updBal(-b);
+    var rnd = Math.random();
+    var res = rnd < 0.45 ? 'Красное' : (rnd < 0.9 ? 'Чёрное' : 'Зелёное');
+    var msg = document.getElementById('rul-msg');
+    if (res === color) {
+      var win = b * mult;
+      updBal(win); addStat(win, '🎡');
+      msg.style.color = '#4ade80';
+      msg.innerText = 'Выпало ' + res + '! +' + Math.round(win) + ' ⭐';
+    } else {
+      addStat(0, '');
+      msg.style.color = '#f87171';
+      msg.innerText = 'Выпало ' + res + '. Мимо';
+    }
+  }
+  function playPli() {
+    var b = Number(document.getElementById('p-bet').value);
+    if (b <= 0 || b > bal) return alert('Неверная ставка');
+    updBal(-b);
+    var mults = '0.2,0.5,1.2,1.5,3,5'.split(',');
+    var m = Number(mults.at(Math.floor(Math.random() * 6)));
+    var win = b * m;
+    updBal(win); addStat(win, '🔮');
+    document.getElementById('p-val').innerText = 'Выпало x' + m + ' (+' + Math.round(win) + ' ⭐)';
+  }
+  function playSaf(n) {
+    var b = Number(document.getElementById('s-bet').value);
+    if (b <= 0 || b > bal) return alert('Неверная ставка');
+    updBal(-b);
+    var win = Math.floor(Math.random() * 3) + 1;
+    var msg = document.getElementById('s-msg');
+    if (n === win) {
+      var prize = b * 2.5;
+      updBal(prize); addStat(prize, '🔐');
+      msg.style.color = '#4ade80';
+      msg.innerText = 'Победа! +' + Math.round(prize) + ' ⭐';
+    } else {
+      addStat(0, '');
+      msg.style.color = '#f87171';
+      msg.innerText = 'Пусто! Приз был в №' + win;
+    }
+  }
+  function playCoin(side) {
+    var b = Number(document.getElementById('c-bet').value);
+    if (b <= 0 || b > bal) return alert('Неверная ставка');
+    updBal(-b);
+    var res = Math.random() < 0.5 ? 'Орёл' : 'Решка';
+    document.getElementById('c-ico').innerText = (res === 'Орёл') ? '🦅' : '👑';
+    if (res === side) {
+      var prize = b * 1.9;
+      updBal(prize); addStat(prize, '🪙');
+      document.getElementById('c-val').innerText = 'Выпал ' + res + '! +' + Math.round(prize) + ' ⭐';
+    } else {
+      addStat(0, '');
+      document.getElementById('c-val').innerText = 'Выпал ' + res + '. Мимо';
+    }
+  }
+  function playFreeCase() {
+    var prize = Math.floor(Math.random() * 140) + 10;
+    updBal(prize); addStat(prize, '📦');
+    var b = document.getElementById('free-c');
+    b.disabled = true; b.innerText = 'Открыто';
+    document.getElementById('case-msg').innerText = 'Из бесплатного кейса: +' + prize + ' ⭐!';
+  }
+  function playCase(cost, max) {
+    if (bal < cost) return alert('Мало звёзд');
+    updBal(-cost);
+    var prize = Math.floor(Math.random() * (max - cost * 0.4)) + Math.round(cost * 0.4);
+    updBal(prize); addStat(prize, '📦');
+    document.getElementById('case-msg').innerText = 'Выпало: +' + prize + ' ⭐!';
+  }
+  function takeBon() {
+    updBal(500);
+    var b = document.getElementById('bon-btn');
+    b.disabled = true; b.innerText = 'Получено!';
+  }
+  function usePromo() {
+    if (promoUsed) return alert('Уже использован');
+    if (document.getElementById('promo').value.trim().toUpperCase() === 'YUNISHE') {
+      promoUsed = true; updBal(1000);
+      alert('Промокод: +1000 ⭐');
+    } else {
+      alert('Неверный промокод');
+    }
+  }
+  function takeTask(btn, r) {
+    updBal(r); btn.disabled = true; btn.innerText = 'Готово';
+  }
+</script>
+</body>
+</html>
+
